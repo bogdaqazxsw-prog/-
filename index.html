@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Расписание 10А</title>
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Шрифт Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #030305;
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --text: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.55);
+      --accent-cyan: #00f2fe;
+      --accent-purple: #9b51e0;
+      --accent-green: #00f5a0;
+      --accent-orange: #ff9900;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+      padding-bottom: 25px;
+    }
+
+    /* Фоновые Liquid Blobs */
+    .liquid-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.42;
+      animation: float 14s infinite alternate ease-in-out;
+    }
+
+    .blob-1 {
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, #7928ca, #ff0080);
+      top: -40px;
+      left: -40px;
+    }
+
+    .blob-2 {
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, #0070f3, #00dfd8);
+      bottom: 8%;
+      right: -60px;
+      animation-duration: 18s;
+    }
+
+    .blob-3 {
+      width: 210px;
+      height: 210px;
+      background: radial-gradient(circle, #00f5a0, #00d2ff);
+      top: 45%;
+      left: 15%;
+      opacity: 0.22;
+      animation-duration: 22s;
+    }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(35px, 55px) scale(1.15); }
+      100% { transform: translate(-30px, 30px) scale(0.92); }
+    }
+
+    /* Контейнер под 9:16 */
+    .app-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 430px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Стекло Liquid Glass */
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(25px) saturate(190%);
+      -webkit-backdrop-filter: blur(25px) saturate(190%);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Верхняя панель */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 4px 0 4px;
+    }
+
+    .class-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      backdrop-filter: blur(12px);
+    }
+
+    .class-badge span {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-green);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent-green);
+    }
+
+    .clock-widget {
+      text-align: right;
+    }
+
+    .clock-time {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(180deg, #ffffff, #c2c8d2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .clock-zone {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    /* Главная карточка: Онлайн статус */
+    .status-card {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+    }
+
+    .status-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .status-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-label::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--accent-cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-cyan);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .status-timer-box {
+      text-align: right;
+    }
+
+    .status-timer-val {
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+    }
+
+    .status-timer-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .status-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .status-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .room-badge {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(0, 242, 254, 0.12);
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      color: #62f2ff;
+      padding: 5px 11px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .teacher-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Прогресс-бар */
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      margin-top: 14px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00f2fe, #9b51e0);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Мини-календарь */
+    .calendar-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .day-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 9px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      color: var(--text-muted);
+    }
+
+    .day-btn.active {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .day-btn.today::after {
+      content: '';
+      width: 4px;
+      height: 4px;
+      background: var(--accent-cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--accent-cyan);
+    }
+
+    .day-name {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .day-date {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    /* Список уроков */
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .schedule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .lesson-item {
+      display: flex;
+      align-items: center;
+      padding: 13px 15px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(15px);
+      transition: all 0.25s ease;
+      gap: 12px;
+    }
+
+    .lesson-item.current-now {
+      background: rgba(0, 242, 254, 0.08);
+      border-color: rgba(0, 242, 254, 0.4);
+      box-shadow: 0 0 25px rgba(0, 242, 254, 0.15);
+    }
+
+    .lesson-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.8);
+      flex-shrink: 0;
+    }
+
+    .lesson-item.current-now .lesson-num {
+      background: var(--accent-cyan);
+      color: #000;
+    }
+
+    .lesson-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lesson-name {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lesson-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .lesson-room {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .lesson-item.current-now .lesson-room {
+      background: rgba(0, 242, 254, 0.15);
+      border-color: rgba(0, 242, 254, 0.5);
+      color: #4df3ff;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 10px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Фон Liquid Glass -->
+  <div class="liquid-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-container">
+    
+    <!-- Шапка -->
+    <header class="header">
+      <div class="class-badge">
+        <span></span> 10А КЛАСС
+      </div>
+      <div class="clock-widget">
+        <div class="clock-time" id="mskClock">--:--:--</div>
+        <div class="clock-zone">МОСКВА (МСК)</div>
+      </div>
+    </header>
+
+    <!-- Онлайн статус / Таймер -->
+    <section class="glass-card status-card" id="statusWidget">
+      <div class="status-header">
+        <div class="status-label" id="statusPill">ОНЛАЙН СТАТУС</div>
+        <div class="status-timer-box">
+          <div class="status-timer-val" id="countdownVal">--:--</div>
+          <div class="status-timer-sub" id="countdownDesc">до конца</div>
+        </div>
+      </div>
+      <div class="status-title" id="statusSubject">Загрузка...</div>
+      <div class="status-meta">
+        <div class="room-badge" id="statusRoom">Кабинет --</div>
+        <div class="teacher-sub" id="statusTeacher">Преподаватель</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </section>
+
+    <!-- Мини-календарь -->
+    <div class="calendar-bar" id="calendarBar"></div>
+
+    <!-- Заголовок расписания -->
+    <div class="section-title">
+      <span id="selectedDayLabel">Расписание</span>
+      <span id="lessonCountLabel" style="font-size: 11px; opacity: 0.7;">0 уроков</span>
+    </div>
+
+    <!-- Список уроков -->
+    <div class="schedule-list" id="scheduleList"></div>
+
+  </div>
+
+  <script>
+    // Инициализация Telegram WebApp
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    // База кабинетов и учителей (по фото)
+    const cabinetDatabase = {
+      "Русский язык": { room: "каб. 404", teacher: "Калиман Н. Ю." },
+      "Литература": { room: "каб. 404", teacher: "Калиман Н. Ю." },
+      "Алгебра": { room: "каб. 405", teacher: "Костянко У. Ю." },
+      "Геометрия": { room: "каб. 405", teacher: "Костянко У. Ю." },
+      "ВиС": { room: "каб. 405", teacher: "Костянко У. Ю." },
+      "Инд. проект": { room: "каб. 405", teacher: "Костянко У. Ю." },
+      "РоВ": { room: "каб. 405", teacher: "Костянко У. Ю." },
+      "РМГ": { room: "каб. 405", teacher: "Костянко У. Ю." },
+      "Биология": { room: "каб. 209", teacher: "Дубовик О. А." },
+      "История": { room: "каб. 409", teacher: "Коротин В. С." },
+      "Обществозн.": { room: "каб. 409", teacher: "Коротин В. С." },
+      "География": { room: "каб. 402", teacher: "Азарова В. А." },
+      "Химия": { room: "каб. 108", teacher: "Подкопаева Е. А." },
+      "Физика": { room: "каб. 415", teacher: "Филатова А. П." },
+      "Информ/Англ": { room: "каб. 204 / 313", teacher: "Ковалева / Успенская" },
+      "Английск. яз.": { room: "каб. 313", teacher: "Успенская Т. И." },
+      "ОБЗР": { room: "каб. 408", teacher: "Иванов А. Ф." },
+      "Физкультура": { room: "спортзал", teacher: "Величко И. В." }
+    };
+
+    // ОБНОВЛЕННОЕ РАСПИСАНИЕ ЗВОНКОВ ПО ВАШЕМУ ТЗ
+    const bellSchedule = [
+      { num: 1, start: "09:00", end: "09:45" }, // перемена 15 мин
+      { num: 2, start: "10:00", end: "10:45" }, // перемена 20 мин
+      { num: 3, start: "11:05", end: "11:50" }, // перемена 20 мин
+      { num: 4, start: "12:10", end: "12:55" }, // перемена 20 мин
+      { num: 5, start: "13:15", end: "14:00" }, // перемена 10 мин
+      { num: 6, start: "14:10", end: "14:55" }, // перемена 10 мин (конец в 14:55)
+      { num: 7, start: "15:05", end: "15:50" }, // перемена 10 мин (конец в 15:50)
+      { num: 8, start: "16:00", end: "16:45" }  // перемена 10 мин (конец в 16:45)
+    ];
+
+    // Уроки 10А (1 = ПН ... 5 = ПТ)
+    const weekSchedule = {
+      1: ["РоВ", "Химия", "Биология", "Геометрия", "Литература", "ОБЗР", "Инд. проект"],
+      2: ["Английск. яз.", "Алгебра", "Геометрия", "Химия", "Биология", "Физкультура", "Физика"],
+      3: ["ВиС", "Алгебра", "Русский язык", "История", "Информ/Англ", "Обществозн.", "Литература"],
+      4: ["География", "Русский язык", "Информ/Англ", "Физкультура", "Алгебра", "Геометрия", "Литература", "РМГ"],
+      5: ["Английск. яз.", "История", "Физика", "Обществозн.", "Алгебра", "Химия", "Биология"]
+    };
+
+    const dayNames = ["ПН", "ВТ", "СР", "ЧТ", "ПТ"];
+    const fullDayNames = {
+      1: "Понедельник", 2: "Вторник", 3: "Среда", 4: "Четверг", 5: "Пятница"
+    };
+
+    let selectedDay = 1;
+
+    function timeToSeconds(timeStr) {
+      const [h, m] = timeStr.split(':').map(Number);
+      return h * 3600 + m * 60;
+    }
+
+    function getMoscowDate() {
+      const now = new Date();
+      return new Date(now.toLocaleString("en-US", { timeZone: "Europe/Moscow" }));
+    }
+
+    function initCalendar() {
+      const mskDate = getMoscowDate();
+      let currentDay = mskDate.getDay();
+      selectedDay = (currentDay >= 1 && currentDay <= 5) ? currentDay : 1;
+
+      renderCalendarDays(currentDay);
+      renderScheduleForDay(selectedDay);
+    }
+
+    function renderCalendarDays(todayDayNum) {
+      const container = document.getElementById("calendarBar");
+      container.innerHTML = "";
+
+      const mskDate = getMoscowDate();
+      const currentDayIndex = mskDate.getDay() === 0 ? 7 : mskDate.getDay(); 
+      const monday = new Date(mskDate);
+      monday.setDate(mskDate.getDate() - (currentDayIndex - 1));
+
+      for (let i = 1; i <= 5; i++) {
+        const dayDate = new Date(monday);
+        dayDate.setDate(monday.getDate() + (i - 1));
+
+        const btn = document.createElement("div");
+        btn.className = `day-btn ${i === selectedDay ? 'active' : ''} ${i === todayDayNum ? 'today' : ''}`;
+        btn.innerHTML = `
+          <div class="day-name">${dayNames[i - 1]}</div>
+          <div class="day-date">${dayDate.getDate()}</div>
+        `;
+        btn.onclick = () => {
+          selectedDay = i;
+          document.querySelectorAll('.day-btn').forEach((b, idx) => {
+            b.classList.toggle('active', idx + 1 === selectedDay);
+          });
+          renderScheduleForDay(selectedDay);
+        };
+        container.appendChild(btn);
+      }
+    }
+
+    function renderScheduleForDay(dayNum) {
+      const list = document.getElementById("scheduleList");
+      const label = document.getElementById("selectedDayLabel");
+      const countLabel = document.getElementById("lessonCountLabel");
+      list.innerHTML = "";
+
+      label.textContent = fullDayNames[dayNum] || "Расписание";
+      const lessons = weekSchedule[dayNum] || [];
+      countLabel.textContent = `${lessons.length} уроков`;
+
+      if (lessons.length === 0) {
+        list.innerHTML = `<div class="glass-card empty-state">Нет уроков в этот день</div>`;
+        return;
+      }
+
+      const mskDate = getMoscowDate();
+      const currentDayOfWeek = mskDate.getDay();
+      const currentSeconds = mskDate.getHours() * 3600 + mskDate.getMinutes() * 60 + mskDate.getSeconds();
+
+      lessons.forEach((subj, idx) => {
+        const bell = bellSchedule[idx];
+        const info = cabinetDatabase[subj] || { room: "каб. --", teacher: "—" };
+        
+        let isNow = false;
+        if (currentDayOfWeek === dayNum && bell) {
+          const s = timeToSeconds(bell.start);
+          const e = timeToSeconds(bell.end);
+          if (currentSeconds >= s && currentSeconds < e) {
+            isNow = true;
+          }
+        }
+
+        const item = document.createElement("div");
+        item.className = `lesson-item ${isNow ? 'current-now' : ''}`;
+        item.innerHTML = `
+          <div class="lesson-num">${idx + 1}</div>
+          <div class="lesson-info">
+            <div class="lesson-name">${subj}</div>
+            <div class="lesson-time">${bell ? bell.start + ' — ' + bell.end : ''}</div>
+          </div>
+          <div class="lesson-room">${info.room}</div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function updateLiveStatus() {
+      const msk = getMoscowDate();
+      const h = String(msk.getHours()).padStart(2, '0');
+      const m = String(msk.getMinutes()).padStart(2, '0');
+      const s = String(msk.getSeconds()).padStart(2, '0');
+      document.getElementById("mskClock").textContent = `${h}:${m}:${s}`;
+
+      const dayOfWeek = msk.getDay();
+      const curSec = msk.getHours() * 3600 + msk.getMinutes() * 60 + msk.getSeconds();
+
+      const pill = document.getElementById("statusPill");
+      const title = document.getElementById("statusSubject");
+      const timerVal = document.getElementById("countdownVal");
+      const timerDesc = document.getElementById("countdownDesc");
+      const roomBadge = document.getElementById("statusRoom");
+      const teacherSub = document.getElementById("statusTeacher");
+      const bar = document.getElementById("progressBar");
+
+      if (dayOfWeek === 0 || dayOfWeek === 6) {
+        pill.textContent = "ВЫХОДНОЙ";
+        title.textContent = "Учебных занятий нет";
+        timerVal.textContent = "ПН";
+        timerDesc.textContent = "ждем учебу";
+        roomBadge.textContent = "Школа закрыта";
+        teacherSub.textContent = "Отдыхайте!";
+        bar.style.width = "0%";
+        return;
+      }
+
+      const todayLessons = weekSchedule[dayOfWeek] || [];
+      if (todayLessons.length === 0) {
+        pill.textContent = "ВЫХОДНОЙ";
+        title.textContent = "Уроков нет";
+        return;
+      }
+
+      const firstBell = bellSchedule[0];
+      const lastBell = bellSchedule[todayLessons.length - 1];
+      const schoolStartSec = timeToSeconds(firstBell.start);
+      const schoolEndSec = timeToSeconds(lastBell.end);
+
+      // До начала первого урока
+      if (curSec < schoolStartSec) {
+        const diff = schoolStartSec - curSec;
+        pill.textContent = "ДО НАЧАЛА УРОКОВ";
+        title.textContent = `1-й: ${todayLessons[0]}`;
+        const firstInfo = cabinetDatabase[todayLessons[0]] || { room: "каб. --", teacher: "" };
+        roomBadge.textContent = firstInfo.room;
+        teacherSub.textContent = firstInfo.teacher;
+        timerVal.textContent = formatDiff(diff);
+        timerDesc.textContent = "до 1 урока";
+        bar.style.width = "0%";
+        return;
+      }
+
+      // После уроков
+      if (curSec >= schoolEndSec) {
+        pill.textContent = "УРОКИ ЗАВЕРШЕНЫ";
+        title.textContent = "Свободное время";
+        timerVal.textContent = "Ура!";
+        timerDesc.textContent = "конец дня";
+        roomBadge.textContent = "Домой";
+        teacherSub.textContent = "Хорошего отдыха!";
+        bar.style.width = "100%";
+        return;
+      }
+
+      // Проверка текущего урока или перемены
+      for (let i = 0; i < todayLessons.length; i++) {
+        const bell = bellSchedule[i];
+        const startSec = timeToSeconds(bell.start);
+        const endSec = timeToSeconds(bell.end);
+
+        // ИДЕТ УРОК
+        if (curSec >= startSec && curSec < endSec) {
+          const subj = todayLessons[i];
+          const info = cabinetDatabase[subj] || { room: "каб. --", teacher: "—" };
+          const diff = endSec - curSec;
+          const total = endSec - startSec;
+          const progress = ((curSec - startSec) / total) * 100;
+
+          pill.textContent = `ИДЕТ ${i + 1}-Й УРОК`;
+          title.textContent = subj;
+          timerVal.textContent = formatDiff(diff);
+          timerDesc.textContent = "до звонка";
+          roomBadge.textContent = info.room;
+          teacherSub.textContent = info.teacher;
+          bar.style.width = `${progress}%`;
+          break;
+        }
+
+        // ИДЕТ ПЕРЕМЕНА
+        if (i < todayLessons.length - 1) {
+          const nextBell = bellSchedule[i + 1];
+          const nextStartSec = timeToSeconds(nextBell.start);
+
+          if (curSec >= endSec && curSec < nextStartSec) {
+            const nextSubj = todayLessons[i + 1];
+            const nextInfo = cabinetDatabase[nextSubj] || { room: "каб. --", teacher: "—" };
+            const diff = nextStartSec - curSec;
+            const total = nextStartSec - endSec;
+            const progress = ((curSec - endSec) / total) * 100;
+
+            pill.textContent = "ИДЕТ ПЕРЕМЕНА";
+            title.textContent = `След.: ${nextSubj}`;
+            timerVal.textContent = formatDiff(diff);
+            timerDesc.textContent = "до урока";
+            roomBadge.textContent = nextInfo.room;
+            teacherSub.textContent = nextInfo.teacher;
+            bar.style.width = `${progress}%`;
+            break;
+          }
+        }
+      }
+    }
+
+    function formatDiff(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    initCalendar();
+    updateLiveStatus();
+    setInterval(updateLiveStatus, 1000);
+  </script>
+</body>
+</html>

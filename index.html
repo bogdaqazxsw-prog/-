@@ -6,22 +6,20 @@
   <title>Расписание 10А</title>
   <!-- Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <!-- Шрифт Plus Jakarta Sans -->
+  <!-- Google Fonts: Plus Jakarta Sans с ультра-жирными начертаниями -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800;900&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --bg: #030305;
+      --bg: #000000;
       --card-bg: rgba(255, 255, 255, 0.04);
       --card-border: rgba(255, 255, 255, 0.12);
+      --card-border-active: rgba(255, 255, 255, 0.35);
       --text: #ffffff;
-      --text-muted: rgba(255, 255, 255, 0.55);
-      --accent-cyan: #00f2fe;
-      --accent-purple: #9b51e0;
-      --accent-green: #00f5a0;
-      --accent-orange: #ff9900;
+      --text-muted: rgba(255, 255, 255, 0.45);
+      --text-sub: rgba(255, 255, 255, 0.7);
     }
 
     * {
@@ -40,116 +38,59 @@
       display: flex;
       justify-content: center;
       overflow-x: hidden;
-      padding-bottom: 25px;
+      padding-bottom: 30px;
     }
 
-    /* Фоновые Liquid Blobs */
-    .liquid-bg {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
-    .blob {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(85px);
-      opacity: 0.42;
-      animation: float 14s infinite alternate ease-in-out;
-    }
-
-    .blob-1 {
-      width: 280px;
-      height: 280px;
-      background: radial-gradient(circle, #7928ca, #ff0080);
-      top: -40px;
-      left: -40px;
-    }
-
-    .blob-2 {
-      width: 320px;
-      height: 320px;
-      background: radial-gradient(circle, #0070f3, #00dfd8);
-      bottom: 8%;
-      right: -60px;
-      animation-duration: 18s;
-    }
-
-    .blob-3 {
-      width: 210px;
-      height: 210px;
-      background: radial-gradient(circle, #00f5a0, #00d2ff);
-      top: 45%;
-      left: 15%;
-      opacity: 0.22;
-      animation-duration: 22s;
-    }
-
-    @keyframes float {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(35px, 55px) scale(1.15); }
-      100% { transform: translate(-30px, 30px) scale(0.92); }
-    }
-
-    /* Контейнер под 9:16 */
+    /* Мобильный экран 9:16 */
     .app-container {
-      position: relative;
-      z-index: 1;
       width: 100%;
-      max-width: 430px;
+      max-width: 420px;
       padding: 16px 14px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
-    /* Стекло Liquid Glass */
+    /* Монохромный Liquid Glass */
     .glass-card {
       background: var(--card-bg);
-      backdrop-filter: blur(25px) saturate(190%);
-      -webkit-backdrop-filter: blur(25px) saturate(190%);
+      backdrop-filter: blur(30px) saturate(180%);
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
       border: 1px solid var(--card-border);
       border-radius: 22px;
-      padding: 16px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5),
-                  inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.12);
       position: relative;
-      overflow: hidden;
     }
 
-    /* Верхняя панель */
+    /* Шапка */
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 2px 4px 0 4px;
+      padding: 2px 4px;
     }
 
     .class-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 13px;
-      background: rgba(255, 255, 255, 0.08);
+      gap: 8px;
+      padding: 7px 14px;
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 999px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 900;
       letter-spacing: 0.5px;
-      backdrop-filter: blur(12px);
     }
 
-    .class-badge span {
+    .class-badge .dot {
       width: 8px;
       height: 8px;
-      background: var(--accent-green);
+      background: #ffffff;
       border-radius: 50%;
-      box-shadow: 0 0 10px var(--accent-green);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
     }
 
     .clock-widget {
@@ -157,127 +98,131 @@
     }
 
     .clock-time {
-      font-size: 20px;
-      font-weight: 800;
+      font-size: 21px;
+      font-weight: 900;
       letter-spacing: -0.5px;
-      background: linear-gradient(180deg, #ffffff, #c2c8d2);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #ffffff;
     }
 
     .clock-zone {
       font-size: 10px;
       color: var(--text-muted);
-      font-weight: 600;
-      letter-spacing: 1px;
-    }
-
-    /* Главная карточка: Онлайн статус */
-    .status-card {
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
-    }
-
-    .status-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .status-label {
-      font-size: 11px;
-      text-transform: uppercase;
       font-weight: 800;
       letter-spacing: 1px;
-      color: var(--accent-cyan);
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
-    .status-label::before {
+    /* Главная карточка с таймером и статусом */
+    .status-card {
+      border: 1px solid var(--card-border-active);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%);
+    }
+
+    .status-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #ffffff;
+    }
+
+    .status-badge::before {
       content: '';
       width: 6px;
       height: 6px;
-      background: var(--accent-cyan);
+      background: #ffffff;
       border-radius: 50%;
-      box-shadow: 0 0 8px var(--accent-cyan);
-      animation: pulse 1.5s infinite;
+      box-shadow: 0 0 8px #ffffff;
+      animation: pulse 1.4s infinite;
     }
 
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.8); }
+      50% { opacity: 0.3; transform: scale(0.8); }
     }
 
-    .status-timer-box {
+    /* Блок цифрового таймера */
+    .timer-container {
       text-align: right;
     }
 
-    .status-timer-val {
-      font-size: 24px;
-      font-weight: 800;
+    .timer-digits {
+      font-size: 32px;
+      font-weight: 900;
       font-variant-numeric: tabular-nums;
-      color: #fff;
+      line-height: 1;
+      color: #ffffff;
     }
 
-    .status-timer-sub {
+    .timer-label {
       font-size: 10px;
       color: var(--text-muted);
       text-transform: uppercase;
-      font-weight: 600;
-    }
-
-    .status-title {
-      font-size: 20px;
       font-weight: 800;
-      line-height: 1.25;
-      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+      margin-top: 4px;
     }
 
-    .status-meta {
+    .status-subject {
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .status-details {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-top: 8px;
     }
 
-    .room-badge {
-      display: inline-flex;
-      align-items: center;
-      background: rgba(0, 242, 254, 0.12);
-      border: 1px solid rgba(0, 242, 254, 0.35);
-      color: #62f2ff;
-      padding: 5px 11px;
-      border-radius: 12px;
+    .room-tag {
+      background: #ffffff;
+      color: #000000;
+      padding: 5px 10px;
+      border-radius: 9px;
       font-size: 12px;
+      font-weight: 900;
+    }
+
+    .teacher-tag {
+      font-size: 13px;
       font-weight: 700;
-    }
-
-    .teacher-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      white-space: nowrap;
+      color: var(--text-sub);
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    /* Прогресс-бар */
+    /* Монохромная полоса прогресса */
     .progress-track {
       width: 100%;
-      height: 5px;
+      height: 4px;
       background: rgba(255, 255, 255, 0.1);
       border-radius: 999px;
-      margin-top: 14px;
+      margin-top: 16px;
       overflow: hidden;
     }
 
     .progress-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #00f2fe, #9b51e0);
+      background: #ffffff;
       border-radius: 999px;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
       transition: width 0.4s ease;
     }
 
@@ -289,51 +234,50 @@
     }
 
     .day-btn {
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 16px;
-      padding: 9px 4px;
+      padding: 10px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 4px;
       cursor: pointer;
-      transition: all 0.25s ease;
+      transition: all 0.2s ease;
       color: var(--text-muted);
     }
 
     .day-btn.active {
       background: rgba(255, 255, 255, 0.14);
-      border-color: rgba(255, 255, 255, 0.35);
+      border-color: rgba(255, 255, 255, 0.4);
       color: #ffffff;
       transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
     }
 
     .day-btn.today::after {
       content: '';
       width: 4px;
       height: 4px;
-      background: var(--accent-cyan);
+      background: #ffffff;
       border-radius: 50%;
-      box-shadow: 0 0 6px var(--accent-cyan);
+      box-shadow: 0 0 6px #ffffff;
     }
 
     .day-name {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
     }
 
     .day-date {
-      font-size: 14px;
-      font-weight: 800;
+      font-size: 15px;
+      font-weight: 900;
     }
 
-    /* Список уроков */
+    /* Список уроков на день */
     .section-title {
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 1px;
@@ -346,25 +290,24 @@
     .schedule-list {
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
     }
 
     .lesson-item {
       display: flex;
       align-items: center;
-      padding: 13px 15px;
+      padding: 14px 16px;
       border-radius: 18px;
-      background: rgba(255, 255, 255, 0.03);
+      background: rgba(255, 255, 255, 0.025);
       border: 1px solid rgba(255, 255, 255, 0.07);
       backdrop-filter: blur(15px);
-      transition: all 0.25s ease;
-      gap: 12px;
+      gap: 14px;
+      transition: all 0.2s ease;
     }
 
     .lesson-item.current-now {
-      background: rgba(0, 242, 254, 0.08);
-      border-color: rgba(0, 242, 254, 0.4);
-      box-shadow: 0 0 25px rgba(0, 242, 254, 0.15);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.4);
     }
 
     .lesson-num {
@@ -375,15 +318,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
-      font-weight: 800;
-      color: rgba(255, 255, 255, 0.8);
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffffff;
       flex-shrink: 0;
     }
 
     .lesson-item.current-now .lesson-num {
-      background: var(--accent-cyan);
-      color: #000;
+      background: #ffffff;
+      color: #000000;
     }
 
     .lesson-info {
@@ -393,81 +336,77 @@
 
     .lesson-name {
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      color: #ffffff;
     }
 
     .lesson-time {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--text-muted);
       margin-top: 2px;
-      font-weight: 500;
+      font-weight: 700;
     }
 
     .lesson-room {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 6px 10px;
-      border-radius: 12px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #fff;
-      text-align: center;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 11px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
       white-space: nowrap;
     }
 
     .lesson-item.current-now .lesson-room {
-      background: rgba(0, 242, 254, 0.15);
-      border-color: rgba(0, 242, 254, 0.5);
-      color: #4df3ff;
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.5);
     }
 
     .empty-state {
       text-align: center;
-      padding: 28px 10px;
+      padding: 30px 10px;
       color: var(--text-muted);
       font-size: 14px;
+      font-weight: 700;
     }
   </style>
 </head>
 <body>
-
-  <!-- Фон Liquid Glass -->
-  <div class="liquid-bg">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-  </div>
 
   <div class="app-container">
     
     <!-- Шапка -->
     <header class="header">
       <div class="class-badge">
-        <span></span> 10А КЛАСС
+        <span class="dot"></span> 10А КЛАСС
       </div>
       <div class="clock-widget">
-        <div class="clock-time" id="mskClock">--:--:--</div>
+        <div class="clock-time" id="mskClock">00:00:00</div>
         <div class="clock-zone">МОСКВА (МСК)</div>
       </div>
     </header>
 
-    <!-- Онлайн статус / Таймер -->
+    <!-- Главный виджет: Онлайн-таймер урока/перемены -->
     <section class="glass-card status-card" id="statusWidget">
-      <div class="status-header">
-        <div class="status-label" id="statusPill">ОНЛАЙН СТАТУС</div>
-        <div class="status-timer-box">
-          <div class="status-timer-val" id="countdownVal">--:--</div>
-          <div class="status-timer-sub" id="countdownDesc">до конца</div>
+      <div class="status-top-bar">
+        <div class="status-badge" id="statusPill">ОНЛАЙН СТАТУС</div>
+        <div class="timer-container">
+          <div class="timer-digits" id="countdownVal">--:--</div>
+          <div class="timer-label" id="countdownDesc">до конца</div>
         </div>
       </div>
-      <div class="status-title" id="statusSubject">Загрузка...</div>
-      <div class="status-meta">
-        <div class="room-badge" id="statusRoom">Кабинет --</div>
-        <div class="teacher-sub" id="statusTeacher">Преподаватель</div>
+
+      <div class="status-subject" id="statusSubject">Загрузка...</div>
+
+      <div class="status-details">
+        <div class="room-tag" id="statusRoom">Кабинет --</div>
+        <div class="teacher-tag" id="statusTeacher">Преподаватель</div>
       </div>
+
       <div class="progress-track">
         <div class="progress-bar" id="progressBar"></div>
       </div>
@@ -476,10 +415,10 @@
     <!-- Мини-календарь -->
     <div class="calendar-bar" id="calendarBar"></div>
 
-    <!-- Заголовок расписания -->
+    <!-- Заголовок расписания выбранного дня -->
     <div class="section-title">
       <span id="selectedDayLabel">Расписание</span>
-      <span id="lessonCountLabel" style="font-size: 11px; opacity: 0.7;">0 уроков</span>
+      <span id="lessonCountLabel">0 уроков</span>
     </div>
 
     <!-- Список уроков -->
@@ -488,13 +427,13 @@
   </div>
 
   <script>
-    // Инициализация Telegram WebApp
+    // Инициализация Telegram Mini App
     if (window.Telegram && window.Telegram.WebApp) {
       window.Telegram.WebApp.ready();
       window.Telegram.WebApp.expand();
     }
 
-    // База кабинетов и учителей (по фото)
+    // База преподавателей и кабинетов (согласно фото)
     const cabinetDatabase = {
       "Русский язык": { room: "каб. 404", teacher: "Калиман Н. Ю." },
       "Литература": { room: "каб. 404", teacher: "Калиман Н. Ю." },
@@ -516,7 +455,7 @@
       "Физкультура": { room: "спортзал", teacher: "Величко И. В." }
     };
 
-    // ОБНОВЛЕННОЕ РАСПИСАНИЕ ЗВОНКОВ ПО ВАШЕМУ ТЗ
+    // Сетка звонков с уменьшением времени окончания после 14:00
     const bellSchedule = [
       { num: 1, start: "09:00", end: "09:45" }, // перемена 15 мин
       { num: 2, start: "10:00", end: "10:45" }, // перемена 20 мин
@@ -528,7 +467,7 @@
       { num: 8, start: "16:00", end: "16:45" }  // перемена 10 мин (конец в 16:45)
     ];
 
-    // Уроки 10А (1 = ПН ... 5 = ПТ)
+    // Расписание 10А (1 = ПН ... 5 = ПТ)
     const weekSchedule = {
       1: ["РоВ", "Химия", "Биология", "Геометрия", "Литература", "ОБЗР", "Инд. проект"],
       2: ["Английск. яз.", "Алгебра", "Геометрия", "Химия", "Биология", "Физкультура", "Физика"],
@@ -543,6 +482,7 @@
     };
 
     let selectedDay = 1;
+    let lastKnownMskDay = -1;
 
     function timeToSeconds(timeStr) {
       const [h, m] = timeStr.split(':').map(Number);
@@ -554,9 +494,13 @@
       return new Date(now.toLocaleString("en-US", { timeZone: "Europe/Moscow" }));
     }
 
-    function initCalendar() {
+    // Инициализация календаря и определение сегодняшнего дня
+    function setupCurrentDay() {
       const mskDate = getMoscowDate();
-      let currentDay = mskDate.getDay();
+      let currentDay = mskDate.getDay(); // 0 = Вс, 1 = Пн ... 6 = Сб
+      lastKnownMskDay = currentDay;
+
+      // Если будний день — ставим его, если выходной — понедельник
       selectedDay = (currentDay >= 1 && currentDay <= 5) ? currentDay : 1;
 
       renderCalendarDays(currentDay);
@@ -639,6 +583,7 @@
       });
     }
 
+    // Главный цикл: часы и таймер урока/перемены
     function updateLiveStatus() {
       const msk = getMoscowDate();
       const h = String(msk.getHours()).padStart(2, '0');
@@ -646,7 +591,13 @@
       const s = String(msk.getSeconds()).padStart(2, '0');
       document.getElementById("mskClock").textContent = `${h}:${m}:${s}`;
 
+      // Проверка на смену суток при открытой вкладке
       const dayOfWeek = msk.getDay();
+      if (lastKnownMskDay !== -1 && dayOfWeek !== lastKnownMskDay) {
+        setupCurrentDay();
+        return;
+      }
+
       const curSec = msk.getHours() * 3600 + msk.getMinutes() * 60 + msk.getSeconds();
 
       const pill = document.getElementById("statusPill");
@@ -657,13 +608,14 @@
       const teacherSub = document.getElementById("statusTeacher");
       const bar = document.getElementById("progressBar");
 
+      // ВЫХОДНЫЕ
       if (dayOfWeek === 0 || dayOfWeek === 6) {
         pill.textContent = "ВЫХОДНОЙ";
-        title.textContent = "Учебных занятий нет";
+        title.textContent = "Занятий нет";
         timerVal.textContent = "ПН";
         timerDesc.textContent = "ждем учебу";
         roomBadge.textContent = "Школа закрыта";
-        teacherSub.textContent = "Отдыхайте!";
+        teacherSub.textContent = "Хорошего отдыха!";
         bar.style.width = "0%";
         return;
       }
@@ -680,33 +632,33 @@
       const schoolStartSec = timeToSeconds(firstBell.start);
       const schoolEndSec = timeToSeconds(lastBell.end);
 
-      // До начала первого урока
+      // ДО НАЧАЛА ПЕРВОГО УРОКА
       if (curSec < schoolStartSec) {
         const diff = schoolStartSec - curSec;
-        pill.textContent = "ДО НАЧАЛА УРОКОВ";
+        pill.textContent = "СКОРО УРОКИ";
         title.textContent = `1-й: ${todayLessons[0]}`;
         const firstInfo = cabinetDatabase[todayLessons[0]] || { room: "каб. --", teacher: "" };
         roomBadge.textContent = firstInfo.room;
         teacherSub.textContent = firstInfo.teacher;
         timerVal.textContent = formatDiff(diff);
-        timerDesc.textContent = "до 1 урока";
+        timerDesc.textContent = "до 1-го урока";
         bar.style.width = "0%";
         return;
       }
 
-      // После уроков
+      // ПОСЛЕ ВСЕХ УРОКОВ
       if (curSec >= schoolEndSec) {
-        pill.textContent = "УРОКИ ЗАВЕРШЕНЫ";
+        pill.textContent = "УРОКИ ОКОНЧЕНЫ";
         title.textContent = "Свободное время";
-        timerVal.textContent = "Ура!";
-        timerDesc.textContent = "конец дня";
+        timerVal.textContent = "00:00";
+        timerDesc.textContent = "день окончен";
         roomBadge.textContent = "Домой";
-        teacherSub.textContent = "Хорошего отдыха!";
+        teacherSub.textContent = "Отличного вечера!";
         bar.style.width = "100%";
         return;
       }
 
-      // Проверка текущего урока или перемены
+      // ПРОВЕРКА УРОК ИЛИ ПЕРЕМЕНА
       for (let i = 0; i < todayLessons.length; i++) {
         const bell = bellSchedule[i];
         const startSec = timeToSeconds(bell.start);
@@ -723,7 +675,7 @@
           pill.textContent = `ИДЕТ ${i + 1}-Й УРОК`;
           title.textContent = subj;
           timerVal.textContent = formatDiff(diff);
-          timerDesc.textContent = "до звонка";
+          timerDesc.textContent = "до конца урока";
           roomBadge.textContent = info.room;
           teacherSub.textContent = info.teacher;
           bar.style.width = `${progress}%`;
@@ -745,7 +697,7 @@
             pill.textContent = "ИДЕТ ПЕРЕМЕНА";
             title.textContent = `След.: ${nextSubj}`;
             timerVal.textContent = formatDiff(diff);
-            timerDesc.textContent = "до урока";
+            timerDesc.textContent = "до начала урока";
             roomBadge.textContent = nextInfo.room;
             teacherSub.textContent = nextInfo.teacher;
             bar.style.width = `${progress}%`;
@@ -761,7 +713,8 @@
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
-    initCalendar();
+    // Старт
+    setupCurrentDay();
     updateLiveStatus();
     setInterval(updateLiveStatus, 1000);
   </script>
